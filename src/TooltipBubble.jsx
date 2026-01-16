@@ -5,8 +5,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import Portal from './Portal';
 import positions from './position';
+import { createPortal } from 'react-dom';
 
 // default colors
 const defaultColor = '#fff';
@@ -32,6 +32,7 @@ class TooltipBubble extends React.PureComponent {
     target: PropTypes.object,
     startHover: PropTypes.func,
     endHover: PropTypes.func,
+    container: PropTypes.object.isRequired,
   };
   static defaultProps = {
     direction: 'up',
@@ -77,6 +78,7 @@ class TooltipBubble extends React.PureComponent {
       target,
       startHover,
       endHover,
+      container,
     } = this.props;
 
     const currentPositions = positions(direction, this.tip.current, target, {
@@ -108,8 +110,7 @@ class TooltipBubble extends React.PureComponent {
       portalProps.onTouchStart = stopProp;
     }
 
-    return (
-      <Portal>
+    return createPortal((
         <div {...portalProps} className={className}>
           <span className="react-tooltip-lite" style={tipStyles} ref={this.tip}>
             {content}
@@ -127,8 +128,7 @@ class TooltipBubble extends React.PureComponent {
             />
           )}
         </div>
-      </Portal>
-    );
+    ), container);
   }
 }
 

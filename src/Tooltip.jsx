@@ -21,11 +21,11 @@ class Tooltip extends React.PureComponent {
     useHover: PropTypes.bool,
     useDefaultStyles: PropTypes.bool,
     isOpen: PropTypes.bool,
-    hoverDelay: PropTypes.number,
     tipContentHover: PropTypes.bool,
     arrow: PropTypes.bool,
     arrowSize: PropTypes.number,
     distance: PropTypes.number,
+    portalContainer: PropTypes.object.isRequired,
   };
   static defaultProps = {
     direction: 'up',
@@ -35,7 +35,6 @@ class Tooltip extends React.PureComponent {
     padding: '10px',
     useHover: true,
     useDefaultStyles: false,
-    hoverDelay: 0,
     tipContentHover: false,
     arrow: true,
     arrowSize: 10,
@@ -47,7 +46,6 @@ class Tooltip extends React.PureComponent {
 
     this.state = {
       showTip: false,
-      hasHover: false,
     };
 
     this.target = React.createRef();
@@ -55,7 +53,6 @@ class Tooltip extends React.PureComponent {
 
     this.showTip = this.showTip.bind(this);
     this.hideTip = this.hideTip.bind(this);
-    this.checkHover = this.checkHover.bind(this);
     this.toggleTip = this.toggleTip.bind(this);
     this.startHover = this.startHover.bind(this);
     this.endHover = this.endHover.bind(this);
@@ -82,24 +79,15 @@ class Tooltip extends React.PureComponent {
   }
 
   hideTip() {
-    this.setState({ hasHover: false });
     this.setState({ showTip: false });
   }
 
   startHover() {
-    this.setState({ hasHover: true });
-
-    setTimeout(this.checkHover, this.props.hoverDelay);
+    this.setState({ showTip: true });
   }
 
   endHover() {
-    this.setState({ hasHover: false });
-
-    setTimeout(this.checkHover, this.props.hoverDelay);
-  }
-
-  checkHover() {
-    this.setState({ showTip: this.state.hasHover });
+    this.setState({ showTip: false });
   }
 
   render() {
@@ -121,9 +109,9 @@ class Tooltip extends React.PureComponent {
       arrow,
       arrowSize,
       distance,
+      portalContainer,
       ...others
     } = this.props;
-    delete others.hoverDelay;
 
     const showTip = (typeof isOpen === 'undefined') ? this.state.showTip : isOpen;
 
@@ -196,6 +184,7 @@ class Tooltip extends React.PureComponent {
             target={this.target.current}
             startHover={this.startHover}
             endHover={this.endHover}
+            container={portalContainer}
           />
         )}
       </React.Fragment>
